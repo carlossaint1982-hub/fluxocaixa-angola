@@ -40,7 +40,7 @@ export interface CreateCompanyResponse {
   responsavel_nome: string;
 }
 
-export async function loginWithCode(code: string): Promise<{ data: LoginWithCodeResponse | null; error: string | null }> {
+export async function loginWithCode(code: string): Promise<{ data: LoginWithCodeResponse | SuperAdminLoginResponse | null; error: string | null }> {
   const response = await fetch(`${functionUrl}/login-with-code`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -53,6 +53,19 @@ export async function loginWithCode(code: string): Promise<{ data: LoginWithCode
   }
 
   const result = await response.json();
+
+  // The company login function also accepts Super Admin codes and returns a
+  // session for them — handle that directly so the main screen routes to the panel.
+  if (result.perfil === 'super_admin' && result.access_token) {
+    const { error: saSessionErr } = await supabase.auth.setSession({
+      access_token: result.access_token,
+      refresh_token: result.refresh_token,
+    });
+    if (saSessionErr) {
+      return { data: null, error: 'Não foi possível estabelecer a sessão.' };
+    }
+    return { data: result as SuperAdminLoginResponse, error: null };
+  }
 
   const { error: sessionErr } = await supabase.auth.setSession({
     access_token: result.access_token,

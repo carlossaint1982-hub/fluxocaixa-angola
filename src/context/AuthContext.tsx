@@ -168,8 +168,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loginWithCode = async (code: string) => {
     const { data, error } = await apiLoginWithCode(code);
 
-    // A Super Admin code is not a company code — fall back to the admin login
-    // so the same main screen accepts both. App.tsx then routes to the panel.
+    // The company login function also accepts Super Admin codes and returns a
+    // session with perfil "super_admin" — build that user directly so App.tsx
+    // routes to the admin panel from the same screen.
+    if (data && 'perfil' in data && (data as unknown as SuperAdminLoginResponse).perfil === 'super_admin') {
+      const u = buildSuperAdminUser(data as unknown as SuperAdminLoginResponse);
+      cacheUser(u);
+      setUser(u);
+      const { data: { session: newSession } } = await supabase.auth.getSession();
+      if (newSession) setSession(newSession);
+      return { error: null };
+    }
+
     if (error || !data) {
       const sa = await superAdminLogin(code);
       if (!sa.error) return { error: null };
@@ -177,7 +187,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     // Build the user directly from the edge function response — no second DB query.
-    const u = buildCompanyUser(data);
+    const u = buildCompanyUser(data as LoginWithCodeResponse);
     cacheUser(u);
     setUser(u);
 

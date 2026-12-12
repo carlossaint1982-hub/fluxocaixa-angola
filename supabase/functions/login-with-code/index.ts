@@ -66,10 +66,10 @@ Deno.serve(async (req: Request) => {
 
         if (superAdmin) {
           return new Response(JSON.stringify({
-            error: "Este é um código de Super Admin. Aceda ao painel de administração em /admin para iniciar sessão.",
+            valid: true,
             super_admin: true,
+            message: "Este é um código de Super Admin válido.",
           }), {
-            status: 403,
             headers: { ...corsHeaders, "Content-Type": "application/json" },
           });
         }
@@ -151,19 +151,56 @@ Deno.serve(async (req: Request) => {
     });
 
     if (lookupErr || !member) {
-      // Check if this is a Super Admin code before rejecting
+      // Check if this is a Super Admin code before rejecting — sign in directly
+      // so the main login screen works for admin codes too.
       const { data: superAdmin } = await supabaseAdmin
         .from("super_admins")
-        .select("id, email")
+        .select("id, email, user_id, must_change_password")
         .eq("code_hash", codeHash)
         .maybeSingle();
 
       if (superAdmin) {
+        const adminPassword = codeStr + "FcA!2026";
+        const first = await supabasePublic.auth.signInWithPassword({
+          email: superAdmin.email,
+          password: adminPassword,
+        });
+        let sessionData = first.data;
+        const signInErr = first.error;
+
+        // Self-heal: reset the account password via the Admin API and retry once
+        // if the session fails despite a valid code.
+        if ((signInErr || !sessionData.session) && superAdmin.user_id) {
+          const { error: resetErr } = await supabaseAdmin.auth.admin.updateUserById(
+            superAdmin.user_id,
+            { password: adminPassword, email_confirm: true }
+          );
+          if (!resetErr) {
+            const retry = await supabasePublic.auth.signInWithPassword({
+              email: superAdmin.email,
+              password: adminPassword,
+            });
+            sessionData = retry.data;
+          }
+        }
+
+        if (!sessionData.session) {
+          return new Response(JSON.stringify({ error: "Não foi possível iniciar sessão com este código." }), {
+            status: 401,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+
         return new Response(JSON.stringify({
-          error: "Este é um código de Super Admin. Aceda ao painel de administração em /admin para iniciar sessão.",
+          access_token: sessionData.session.access_token,
+          refresh_token: sessionData.session.refresh_token,
+          expires_at: sessionData.session.expires_at,
+          user_id: sessionData.user.id,
+          email: superAdmin.email,
+          perfil: "super_admin",
+          must_change_password: superAdmin.must_change_password ?? false,
           super_admin: true,
         }), {
-          status: 403,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
