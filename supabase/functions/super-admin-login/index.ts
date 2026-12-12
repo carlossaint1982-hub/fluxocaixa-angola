@@ -120,7 +120,33 @@ Deno.serve(async (req: Request) => {
     }
 
     if (signInErr || !sessionData?.session) {
-      return new Response(JSON.stringify({ error: "Não foi possível iniciar sessão com este código." }), {
+      // Last resort: the auth account may be corrupted (e.g. created directly in
+      // the DB). Recreate it through the official Admin API and retry.
+      if (admin.user_id) {
+        await supabaseAdmin.auth.admin.deleteUser(admin.user_id);
+        const { data: created, error: createErr } = await supabaseAdmin.auth.admin.createUser({
+          email: admin.email,
+          password: adminPassword,
+          email_confirm: true,
+          user_metadata: { role: "super_admin" },
+        });
+        if (!createErr && created.user) {
+          await supabaseAdmin
+            .from("super_admins")
+            .update({ user_id: created.user.id })
+            .eq("id", admin.id);
+          const retry2 = await supabasePublic.auth.signInWithPassword({
+            email: admin.email,
+            password: adminPassword,
+          });
+          sessionData = retry2.data;
+        }
+      }
+    }
+
+    if (!sessionData?.session) {
+      const detail = signInErr instanceof Error ? `${signInErr.message}` : JSON.stringify(signInErr) ?? 'desconhecido';
+      return new Response(JSON.stringify({ error: `Não foi possível iniciar sessão com este código. Motivo: ${detail}` }), {
         status: 401,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
