@@ -29,7 +29,7 @@
 - DFC: agregada por conta-resumo; "Ver Detalhe" abre o Balancete da conta principal
 - Diário de Caixa mostra nome da entidade ligada à conta (ex: "31.1.0001 - Domingas Pinto")
 - Terceiros: abas Clientes / Fornecedores / Outros, pesquisa, criação/edição; botões de edição só visíveis a quem tem permissão; badge "Geral/Conta Sistema"
-- Erros de execução nunca devem resultar em ecrã branco: error boundary no arranque mostra mensagem visível com botão "Recarregar"
+- Ecrãs de erro nunca devem ficar em branco/preto: error boundary no arranque mostra mensagem visível com botão "Recarregar"
 
 ## Decisions, constraints & rationale
 
@@ -37,8 +37,8 @@
 - Autenticação: apenas por código (6 dígitos), sem email/senha; `code_hash` guardado de forma segura (nunca armazenar códigos); edge functions `setup-super-admin` e `super-admin-login`; bloqueio após 5 tentativas falhadas em 15 minutos
 - PGC Angola automático, editável e por empresa; seed único em `src/lib/pgc_angola.ts`; seed na criação da empresa; `ensure_pgc_for_existing_companies()` para empresas antigas
 - Hierarquia de 4 graus (tabela `pgc_accounts`): pai, `level` (1–4), `is_movement`, `is_summary`; Graus 1–3 só agregam; Grau 4 é a única conta de movimento; contas-resumo nunca têm saldo próprio
-- Códigos com padding de 4 dígitos no último nível (ex: 31.1.0001); migração converte códigos existentes; lançamentos ligados por ID; nível resumo 37.0 adicionado
-- Numeração inteligente: sugestão = maior existente sob o pai + 1; código editável no modal salvo lançamentos existentes; duplicado mostra "Este código já existe para esta empresa"
+- Códigos com padding de 4 dígitos no último nível (ex: 31.1.0001); lançamentos ligados por ID; nível resumo 37.0 adicionado
+- Numeração inteligente: sugestão = maior existente sob o pai + 1; código editável no modal salvo lançamentos existentes
 - Ordenação numérica partilhada, segmento a segmento, aplicada em Plano de Contas, Balancete e Diário
 - **Terceiros:** tabela de entidades (empresa, tipo, nome, NIF, telefone, email, ligação a conta de movimento) com RLS e auditoria; criar Cliente gera conta em 31.1, Fornecedor em 32.1, Outro em 37.0
 - **Listagem de Terceiros baseada em contas:** derivada de contas de movimento em `chart_of_accounts` (31.1.X / 32.1.X / 37.0.X) com LEFT JOIN a `third_parties` por `account_id`; contas sem entidade mostram código, nome e NIF "-"
@@ -54,7 +54,8 @@
 - Orçamento chaveado por conta PGC
 - TypeScript estrito; typecheck e build sem erros antes de avisar o utilizador
 - Testes funcionais realizados na empresa "Teste 3"
-- **Deploy/SPA (correção de ecrã branco recorrente, 4.ª ocorrência):** causa raiz era o ficheiro `_redirects` viver na pasta de saída do build, sendo apagado a cada build — rotas como `/login` devolviam página vazia em produção. Fix: `_redirects` movido para `public/` para sobreviver a todos os builds. Error boundary em `main.tsx` como rede de segurança contra falhas de arranque. Ao reportar correções de ecrã branco, recordar ao utilizador força-recarregar (Ctrl+F5) para limpar cache
+- **Deploy/SPA:** `_redirects` vive em `public/` para sobreviver a builds (rotas SPA em produção); error boundary em `main.tsx` como rede de segurança
+- **Preview preto/ecrã preto (nova ocorrência distinta do ecrã branco):** causa foi a app não receber as variáveis de ligação à BD quando o servidor arrancou antes do `.env` estar disponível; corrigido tornando a configuração resiliente com fallbacks (sem guardar valores reais no código/memória). O `npm run dev` manual é bloqueado no ambiente — o preview deve recuperar ao reiniciar o servidor + Ctrl+F5
 - `.bolt/prompt` é autoritativo para instruções globais de design e stack — não duplicado aqui
 
 ## Open questions & assumptions
@@ -66,4 +67,5 @@
 - Biblioteca de gráficos não definida além de compatível com React
 - Mecanismo de entrega de códigos às empresas/Super Admin ainda não definido
 - Estrutura de NIF dos terceiros assume validação simples (sem integração com registo oficial)
-- Ecrã branco: confirmar com o utilizador que o fix do `_redirects` resolveu definitivamente após nova publicação
+- Preview: confirmar com o utilizador que o fallback das variáveis de ligação resolveu o ecrã preto; investigar arranque do servidor se persistir
+- Ecrã branco: confirmar que o fix do `_redirects` resolveu definitivamente após nova publicação
