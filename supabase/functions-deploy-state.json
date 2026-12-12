@@ -1,49 +1,49 @@
 {
-  "projectId": "73295750",
+  "projectId": "73627686",
   "functions": {
     "login-with-code": {
       "hasChanged": false,
-      "hash": "2c84242ce3fbcffd4e683dd681277cc1119d3f4f7d2d124c23abb2255dbec112"
+      "hash": "57ebc280b923e59f20b81a675d4a9750355d368ae52943ff35532f4e75443299"
     },
     "regenerate-code": {
       "hasChanged": false,
-      "hash": "f9051833280653d92294364a0630596d4bcdf69c6f0a78cee329357da21302a9"
+      "hash": "1b43721ff7cec98347e1f82a63b05bba6f5b8ed4fb34ca5617f62ded28293589"
     },
     "register-company": {
       "hasChanged": false,
-      "hash": "2d0459281279a48f5709fb2368d45aecf1e032c395e1a426b954a05432e6705e"
+      "hash": "c505f01023ecd2b28fd7f76c5bff39041ec971cefc0acc22c797796c3edf2db3"
     },
     "seed-pgc": {
       "hasChanged": false,
-      "hash": "0d6b20332954fb7ec38bf8b0b0640dc47c03a723db2e9185145c9c2f7add454e"
+      "hash": "b9acfef1820c6399f9a9b2a0dc3e850c437cacb69c4a795d0c1376b2b5561288"
     },
     "setup-super-admin": {
       "hasChanged": false,
-      "hash": "c18d6f8e49a1386829e02961907b96118d02ea57a2a3f27db66ad8351e9962ab"
+      "hash": "cdc593bf6f14a5b933e7a1a73ab60770a780ef545e4f4f13cec6e6e15829ca32"
     },
     "super-admin-create-company": {
       "hasChanged": false,
-      "hash": "f4e305a15669ae64a535096c7943d4e922472ad4c105045e2bd9117246b2d62c"
+      "hash": "f4c46fd99ff57137c90ba27037a57622eb50b48cedcd7b392f4c4a0971646817"
     },
     "super-admin-list": {
       "hasChanged": false,
-      "hash": "047a74ff2c0877cd38af12df701c7a9e92e0e9e8d44bb131578420108f89299c"
+      "hash": "c0ba3af1a16350eedcdaa5276361fd01f96a242f93616180a8a7c475ad9971eb"
     },
     "super-admin-login": {
       "hasChanged": false,
-      "hash": "d81aebb7861c7684e26f659872c42b2410c7ba46e4885a2f4eb9ec536cd2b59c"
+      "hash": "594f8002597a681a243a1690e20e79dd683d24e9c18ffdd9e7831e6a5634d7d2"
     },
     "super-admin-suspend": {
       "hasChanged": false,
-      "hash": "36d3ce3a9926bd4748d647af1185a0a7a5ccaa4c20bc6208434972b8c4b324be"
+      "hash": "cfbea4deb485a4320e771f1ff0f134eef2c46ca97c8304fcfbce78b73100de42"
     },
     "team-manage": {
       "hasChanged": false,
-      "hash": "510be6f6efb939d4b39a69bf5c1ddabc002e56fe42508f8bd6c61fc7ebff644a"
+      "hash": "847bf34b36048d1607325aa9f97e3c1013010760ce15f4e0f4197193b032c05d"
     },
     "view-code": {
       "hasChanged": false,
-      "hash": "0fd2fe28ec93009535f746f6e6f3f26ac2f9cb71906bd7d1253c5e39ad303b03"
+      "hash": "22336343ddf49c9e851cdc9cc542614d87bf7be1b309291ff0943260aca24d24"
     }
   }
 }
