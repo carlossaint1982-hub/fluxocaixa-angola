@@ -27,15 +27,18 @@
 - Plano de Contas: árvore agrupada por Classe (1–7), expandir/recolher; pesquisa expande classes com resultados; cadeado nas contas oficiais
 - Balancete: árvore indentada (Grau 2 > 3 > 4) com Débito/Crédito/Saldo em cada nível; filtros "só contas de movimento" / "só resumidas"; pesquisa também por nome da entidade
 - DFC: agregada por conta-resumo; "Ver Detalhe" abre o Balancete da conta principal
-- Diário de Caixa mostra nome da entidade ligada à conta (ex: "31.1.0001 - Domingas Pinto")
+- Diário de Caixa mostra nome da entidade ligada à conta (ex: nomes de terceiros)
 - Terceiros: abas Clientes / Fornecedores / Outros, pesquisa, criação/edição; botões de edição só visíveis a quem tem permissão; badge "Geral/Conta Sistema"
 - Ecrãs de erro nunca devem ficar em branco/preto: error boundary no arranque mostra mensagem visível com botão "Recarregar"
 
 ## Decisions, constraints & rationale
 
 - Supabase; migrações criam tabelas antes das políticas RLS; isolamento multi-tenant via RLS por `company_id`; políticas de membros usam `is_member_of_company` para evitar recursão
-- Autenticação: apenas por código (6 dígitos), sem email/senha; `code_hash` guardado de forma segura (nunca armazenar códigos em memória ou código); edge functions `setup-super-admin` e `super-admin-login`; bloqueio após 5 tentativas falhadas em 15 minutos
+- Autenticação: apenas por código (6 dígitos), sem email/senha; `code_hash` guardado de forma segura (nunca armazenar códigos em memória, memória do projeto ou código); edge functions `setup-super-admin` e `super-admin-login`; bloqueio após 5 tentativas falhadas em 15 minutos
 - **Login unificado:** o ecrã principal tenta primeiro o acesso de empresa; se o código não pertencer a nenhuma, valida-o automaticamente como Super Admin e abre o painel dentro da app — sem exigir URL manual. A porta `/admin` mantém-se como acesso direto
+- **Causa raiz do login Super Admin falhado (resolvida):** conta de Super Admin criada diretamente na base de dados em vez de via API de auth, ficando sem identidade de email registada — sem ela o serviço de sessões nunca emite acesso. Corrigido criando a identidade pela API oficial
+- **Auto-reparação no login:** se a validação do código passar mas a criação de sessão falhar, o edge function repõe as credenciais da conta pelos canais oficiais de auth e tenta novamente — robusto a contas criadas fora do procedimento normal. Nunca registar/expor códigos de acesso em mensagens ou código
+- Regras para contas de auth criadas manualmente na BD: devem incluir identidade de email e associações obrigatórias; preferir sempre a API oficial de auth
 - PGC Angola automático, editável e por empresa; seed único em `src/lib/pgc_angola.ts`; seed na criação da empresa; `ensure_pgc_for_existing_companies()` para empresas antigas
 - Hierarquia de 4 graus (tabela `pgc_accounts`): pai, `level` (1–4), `is_movement`, `is_summary`; Graus 1–3 só agregam; Grau 4 é a única conta de movimento; contas-resumo nunca têm saldo próprio
 - Códigos com padding de 4 dígitos no último nível (ex: 31.1.0001); lançamentos ligados por ID; nível resumo 37.0 adicionado
@@ -70,4 +73,4 @@
 - Estrutura de NIF dos terceiros assume validação simples (sem integração com registo oficial)
 - Preview: confirmar com o utilizador que o fallback das variáveis de ligação resolveu o ecrã preto
 - Ecrã branco: confirmar que o fix do `_redirects` resolveu definitivamente após nova publicação
-- Login unificado: confirmar que o encaminhamento automático Super Admin vs empresa funciona como esperado em produção
+- Login unificado: **confirmar que a correção da identidade de auth + auto-reparação resolve o login Super Admin no ecrã principal** (aguardar teste do utilizador; se falhar, pedir descrição exata do ecrã/erro)
