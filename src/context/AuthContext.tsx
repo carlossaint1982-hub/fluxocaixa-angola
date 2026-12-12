@@ -167,8 +167,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loginWithCode = async (code: string) => {
     const { data, error } = await apiLoginWithCode(code);
-    if (error) return { error };
-    if (!data) return { error: 'Resposta inválida do servidor.' };
+
+    // A Super Admin code is not a company code — fall back to the admin login
+    // so the same main screen accepts both. App.tsx then routes to the panel.
+    if (error || !data) {
+      const sa = await superAdminLogin(code);
+      if (!sa.error) return { error: null };
+      return { error: error ?? sa.error };
+    }
 
     // Build the user directly from the edge function response — no second DB query.
     const u = buildCompanyUser(data);
