@@ -23,7 +23,7 @@
 - Formato Kwanza: `15.000,00 Kz` aplicado globalmente
 - Exportação (PDF pronto para impressão, Excel/CSV) e partilha por WhatsApp em todos os relatórios
 - Componentes UI reutilizáveis construídos centralmente
-- Auth UI: campo único de código de 6 dígitos para abas Empresa e Super Admin; aba Super Admin destacada em vermelho vs azul para Empresa
+- Auth UI: campo único de código de 6 dígitos; abas Empresa vs Super Admin (Super Admin destacada em vermelho, Empresa em azul)
 - Plano de Contas: árvore agrupada por Classe (1–7), expandir/recolher; pesquisa expande classes com resultados; cadeado nas contas oficiais
 - Balancete: árvore indentada (Grau 2 > 3 > 4) com Débito/Crédito/Saldo em cada nível; filtros "só contas de movimento" / "só resumidas"; pesquisa também por nome da entidade
 - DFC: agregada por conta-resumo; "Ver Detalhe" abre o Balancete da conta principal
@@ -34,14 +34,15 @@
 ## Decisions, constraints & rationale
 
 - Supabase; migrações criam tabelas antes das políticas RLS; isolamento multi-tenant via RLS por `company_id`; políticas de membros usam `is_member_of_company` para evitar recursão
-- Autenticação: apenas por código (6 dígitos), sem email/senha; `code_hash` guardado de forma segura (nunca armazenar códigos); edge functions `setup-super-admin` e `super-admin-login`; bloqueio após 5 tentativas falhadas em 15 minutos
+- Autenticação: apenas por código (6 dígitos), sem email/senha; `code_hash` guardado de forma segura (nunca armazenar códigos em memória ou código); edge functions `setup-super-admin` e `super-admin-login`; bloqueio após 5 tentativas falhadas em 15 minutos
+- **Login unificado:** o ecrã principal tenta primeiro o acesso de empresa; se o código não pertencer a nenhuma, valida-o automaticamente como Super Admin e abre o painel dentro da app — sem exigir URL manual. A porta `/admin` mantém-se como acesso direto
 - PGC Angola automático, editável e por empresa; seed único em `src/lib/pgc_angola.ts`; seed na criação da empresa; `ensure_pgc_for_existing_companies()` para empresas antigas
 - Hierarquia de 4 graus (tabela `pgc_accounts`): pai, `level` (1–4), `is_movement`, `is_summary`; Graus 1–3 só agregam; Grau 4 é a única conta de movimento; contas-resumo nunca têm saldo próprio
 - Códigos com padding de 4 dígitos no último nível (ex: 31.1.0001); lançamentos ligados por ID; nível resumo 37.0 adicionado
 - Numeração inteligente: sugestão = maior existente sob o pai + 1; código editável no modal salvo lançamentos existentes
 - Ordenação numérica partilhada, segmento a segmento, aplicada em Plano de Contas, Balancete e Diário
 - **Terceiros:** tabela de entidades (empresa, tipo, nome, NIF, telefone, email, ligação a conta de movimento) com RLS e auditoria; criar Cliente gera conta em 31.1, Fornecedor em 32.1, Outro em 37.0
-- **Listagem de Terceiros baseada em contas:** derivada de contas de movimento em `chart_of_accounts` (31.1.X / 32.1.X / 37.0.X) com LEFT JOIN a `third_parties` por `account_id`; contas sem entidade mostram código, nome e NIF "-"
+- **Listagem de Terceiros baseada em contas:** derivada de contas de movimento em `chart_of_accounts` com LEFT JOIN a `third_parties` por `account_id`; contas sem entidade mostram código, nome e NIF "-"
 - `is_system` apenas impede APAGAR; nunca impede editar, desativar ou visualizar; código bloqueado se houver lançamentos
 - Editar terceiro normal sincroniza entidade e conta ligada; desativar a Geral desativa a entidade ligada
 - Permissões Terceiros: Responsável e Contabilista criam/editam; Caixa e Visualizador só consultam
@@ -54,8 +55,8 @@
 - Orçamento chaveado por conta PGC
 - TypeScript estrito; typecheck e build sem erros antes de avisar o utilizador
 - Testes funcionais realizados na empresa "Teste 3"
-- **Deploy/SPA:** `_redirects` vive em `public/` para sobreviver a builds (rotas SPA em produção); error boundary em `main.tsx` como rede de segurança
-- **Preview preto/ecrã preto (nova ocorrência distinta do ecrã branco):** causa foi a app não receber as variáveis de ligação à BD quando o servidor arrancou antes do `.env` estar disponível; corrigido tornando a configuração resiliente com fallbacks (sem guardar valores reais no código/memória). O `npm run dev` manual é bloqueado no ambiente — o preview deve recuperar ao reiniciar o servidor + Ctrl+F5
+- **Deploy/SPA:** `_redirects` vive em `public/` para sobreviver a builds; error boundary em `main.tsx` como rede de segurança
+- **Preview preto:** causa foi a app não receber variáveis de ligação à BD quando o servidor arrancou antes do `.env`; corrigido com fallbacks resilientes (sem guardar valores reais). `npm run dev` manual é bloqueado no ambiente — preview recupera ao reiniciar servidor + Ctrl+F5
 - `.bolt/prompt` é autoritativo para instruções globais de design e stack — não duplicado aqui
 
 ## Open questions & assumptions
@@ -67,5 +68,6 @@
 - Biblioteca de gráficos não definida além de compatível com React
 - Mecanismo de entrega de códigos às empresas/Super Admin ainda não definido
 - Estrutura de NIF dos terceiros assume validação simples (sem integração com registo oficial)
-- Preview: confirmar com o utilizador que o fallback das variáveis de ligação resolveu o ecrã preto; investigar arranque do servidor se persistir
+- Preview: confirmar com o utilizador que o fallback das variáveis de ligação resolveu o ecrã preto
 - Ecrã branco: confirmar que o fix do `_redirects` resolveu definitivamente após nova publicação
+- Login unificado: confirmar que o encaminhamento automático Super Admin vs empresa funciona como esperado em produção
