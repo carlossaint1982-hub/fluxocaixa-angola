@@ -1,0 +1,49 @@
+{
+  "projectId": "73295750",
+  "functions": {
+    "login-with-code": {
+      "hasChanged": false,
+      "hash": "2c84242ce3fbcffd4e683dd681277cc1119d3f4f7d2d124c23abb2255dbec112"
+    },
+    "regenerate-code": {
+      "hasChanged": false,
+      "hash": "f9051833280653d92294364a0630596d4bcdf69c6f0a78cee329357da21302a9"
+    },
+    "register-company": {
+      "hasChanged": false,
+      "hash": "2d0459281279a48f5709fb2368d45aecf1e032c395e1a426b954a05432e6705e"
+    },
+    "seed-pgc": {
+      "hasChanged": false,
+      "hash": "0d6b20332954fb7ec38bf8b0b0640dc47c03a723db2e9185145c9c2f7add454e"
+    },
+    "setup-super-admin": {
+      "hasChanged": false,
+      "hash": "c18d6f8e49a1386829e02961907b96118d02ea57a2a3f27db66ad8351e9962ab"
+    },
+    "super-admin-create-company": {
+      "hasChanged": false,
+      "hash": "f4e305a15669ae64a535096c7943d4e922472ad4c105045e2bd9117246b2d62c"
+    },
+    "super-admin-list": {
+      "hasChanged": false,
+      "hash": "047a74ff2c0877cd38af12df701c7a9e92e0e9e8d44bb131578420108f89299c"
+    },
+    "super-admin-login": {
+      "hasChanged": false,
+      "hash": "d81aebb7861c7684e26f659872c42b2410c7ba46e4885a2f4eb9ec536cd2b59c"
+    },
+    "super-admin-suspend": {
+      "hasChanged": false,
+      "hash": "36d3ce3a9926bd4748d647af1185a0a7a5ccaa4c20bc6208434972b8c4b324be"
+    },
+    "team-manage": {
+      "hasChanged": false,
+      "hash": "510be6f6efb939d4b39a69bf5c1ddabc002e56fe42508f8bd6c61fc7ebff644a"
+    },
+    "view-code": {
+      "hasChanged": false,
+      "hash": "0fd2fe28ec93009535f746f6e6f3f26ac2f9cb71906bd7d1253c5e39ad303b03"
+    }
+  }
+}

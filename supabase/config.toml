@@ -1,0 +1,43 @@
+[functions.register-company]
+verify_jwt = false
+entrypoint = "./functions/register-company/index.ts"
+
+[functions.login-with-code]
+verify_jwt = false
+entrypoint = "./functions/login-with-code/index.ts"
+
+[functions.setup-super-admin]
+verify_jwt = false
+entrypoint = "./functions/setup-super-admin/index.ts"
+
+[functions.super-admin-login]
+verify_jwt = false
+entrypoint = "./functions/super-admin-login/index.ts"
+
+[functions.super-admin-create-company]
+verify_jwt = true
+entrypoint = "./functions/super-admin-create-company/index.ts"
+
+[functions.super-admin-suspend]
+verify_jwt = true
+entrypoint = "./functions/super-admin-suspend/index.ts"
+
+[functions.super-admin-list]
+verify_jwt = true
+entrypoint = "./functions/super-admin-list/index.ts"
+
+[functions.team-manage]
+verify_jwt = true
+entrypoint = "./functions/team-manage/index.ts"
+
+[functions.view-code]
+verify_jwt = true
+entrypoint = "./functions/view-code/index.ts"
+
+[functions.seed-pgc]
+verify_jwt = true
+entrypoint = "./functions/seed-pgc/index.ts"
+
+[functions.regenerate-code]
+verify_jwt = true
+entrypoint = "./functions/regenerate-code/index.ts"
