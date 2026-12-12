@@ -90,12 +90,36 @@ Deno.serve(async (req: Request) => {
     }
 
     // 3. Sign in with the auth user
-    const { data: sessionData, error: signInErr } = await supabasePublic.auth.signInWithPassword({
-      email: admin.email,
-      password: codeStr + "FcA!2026",
-    });
+    const adminPassword = codeStr + "FcA!2026";
+    let signInErr: unknown = null;
+    let sessionData: { session: { access_token: string; refresh_token: string; expires_at: number | undefined } | null } | null = null;
 
-    if (signInErr || !sessionData.session) {
+    const first = await supabasePublic.auth.signInWithPassword({
+      email: admin.email,
+      password: adminPassword,
+    });
+    signInErr = first.error;
+    sessionData = first.data;
+
+    // Self-heal: if the code was valid but the underlying auth user has a stale or
+    // improperly-created password (e.g. created outside the Admin API), reset the
+    // password via the Admin API and retry once.
+    if ((signInErr || !sessionData?.session) && admin.user_id) {
+      const { error: resetErr } = await supabaseAdmin.auth.admin.updateUserById(admin.user_id, {
+        password: adminPassword,
+        email_confirm: true,
+      });
+      if (!resetErr) {
+        const retry = await supabasePublic.auth.signInWithPassword({
+          email: admin.email,
+          password: adminPassword,
+        });
+        signInErr = retry.error;
+        sessionData = retry.data;
+      }
+    }
+
+    if (signInErr || !sessionData?.session) {
       return new Response(JSON.stringify({ error: "Não foi possível iniciar sessão com este código." }), {
         status: 401,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
